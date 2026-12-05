@@ -25,11 +25,22 @@ auto solveBarcode(std::string &&barcode) {
 }
 
 void solve() {
-  int count = 0;
-  std::ifstream file{"inputs/4.txt"};
-  std::string s;
-  while (file >> s) {
-    count += solveBarcode(std::move(s));
+  {
+    int count = 0;
+    std::ifstream file{"inputs/4.txt"};
+    std::string s;
+    while (file >> s) {
+      count += solveBarcode(std::move(s));
+    }
+    std::println("4. part1: {}", count);
   }
-  std::println("4. part1: {}", count);
+  {
+    std::ifstream file{"inputs/4.txt"};
+    std::string input;
+    std::string s;
+    while (file >> s) {
+      input += s;
+    }
+    std::println("4. part2: {}", solveBarcode(std::move(input)));
+  }
 }
