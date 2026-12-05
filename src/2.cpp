@@ -72,18 +72,20 @@ void solve() {
   candidates[ctoi('v')] = "vbgyor";
   current = 'r';
   distance = 0;
-  auto next = std::find_if(candidates[ctoi(current)].begin(),
-                           candidates[ctoi(current)].end(),
-                           [&counts](auto x) { return counts[ctoi(x)] > 0; });
+
+  auto findNonZeroCandidate = [&candidates, &counts](char c) {
+    return std::find_if(candidates[ctoi(c)].begin(), candidates[ctoi(c)].end(),
+                        [&counts](auto x) { return counts[ctoi(x)] > 0; });
+  };
+
+  auto next = findNonZeroCandidate(current);
 
   while (next != candidates[ctoi(current)].end()) {
     distance += jumps[ctoi(current)][ctoi(*next)];
     distance += (counts[ctoi(*next)] - 1) * 6;
     counts[ctoi(*next)] = 0;
     current = *next;
-    next = std::find_if(candidates[ctoi(current)].begin(),
-                        candidates[ctoi(current)].end(),
-                        [&counts](auto x) { return counts[ctoi(x)] > 0; });
+    next = findNonZeroCandidate(current);
   }
 
   std::println("2. part2: {}", distance);
