@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug aoc2026",
+      "type": "lldb-dap",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/aoc2026",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "build debug",
+      "stopOnEntry": false
+    }
+  ]
+}

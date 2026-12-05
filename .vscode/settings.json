@@ -1,0 +1,9 @@
+{
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/debug/compile_commands.json",
+  "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/debug"],
+  "lldb-dap.executable-path": "/opt/homebrew/opt/lldb/bin/lldb-dap",
+  "cmake.configureSettings": {
+    "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+  },
+  "cmake.configureOnOpen": true
+}
