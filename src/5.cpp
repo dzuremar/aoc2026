@@ -92,7 +92,7 @@ auto tokenToButton(std::string_view token) -> Button {
   return Append{firstChar};
 }
 
-auto pressButton(Button button, const std::string &x) {
+auto operator+(const std::string &x, const Button &button) {
   return std::visit(
       [x](const auto &value) {
         using T = std::decay_t<decltype(value)>;
@@ -160,7 +160,7 @@ void solve() {
   for (int i = 0; i < 3; ++i) {
     for (std::string const &n : nums) {
       for (Button const &b : buttons) {
-        std::string newNum = pressButton(b, n);
+        std::string newNum = n + b;
         std::println("{} {} = {}", n, b, newNum);
         newNums.insert(newNum);
       }
