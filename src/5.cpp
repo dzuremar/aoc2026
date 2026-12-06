@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -92,16 +93,28 @@ auto tokenToButton(std::string_view token) -> Button {
   return Append{firstChar};
 }
 
+auto removeZeroPrefix(std::string s) {
+  auto first = s.find_first_not_of('0');
+
+  if (first == std::string::npos) {
+    s.clear();
+  } else if (first > 0) {
+    s.erase(0, first);
+  }
+
+  return s;
+}
+
 auto operator+(const std::string &x, const Button &button) {
-  return std::visit(
-      [x](const auto &value) {
+  return removeZeroPrefix(std::visit(
+      [x](const auto &value) mutable {
         using T = std::decay_t<decltype(value)>;
 
         if constexpr (std::is_same_v<T, Append>) {
           return x + value.c;
         } else if constexpr (std::is_same_v<T, Multiply>) {
           if (x.empty()) {
-            return x;
+            return std::move(x);
           } else {
             int xParsed;
             std::from_chars(x.data(), x.data() + x.size(), xParsed);
@@ -109,7 +122,7 @@ auto operator+(const std::string &x, const Button &button) {
           }
         } else if constexpr (std::is_same_v<T, Divide>) {
           if (x.empty()) {
-            return x;
+            return std::move(x);
           } else {
             int xParsed;
             std::from_chars(x.data(), x.data() + x.size(), xParsed);
@@ -130,7 +143,7 @@ auto operator+(const std::string &x, const Button &button) {
           }
         } else if constexpr (std::is_same_v<T, ToOctal>) {
           if (x.empty()) {
-            return x;
+            return std::move(x);
           } else {
             int xParsed;
             std::from_chars(x.data(), x.data() + x.size(), xParsed);
@@ -140,42 +153,85 @@ auto operator+(const std::string &x, const Button &button) {
           return x.substr(0, x.length() - 1);
         }
       },
-      button);
+      button));
 }
 
 void solve() {
-  std::ifstream file{"inputs/5.txt"};
-  std::string s;
-  std::getline(file, s);
+  {
+    std::ifstream file{"inputs/5.txt"};
+    std::string s;
+    std::getline(file, s);
 
-  auto buttons = s | std::views::split(' ') |
-                 std::views::transform([](auto &&part) {
-                   return std::string_view(part.begin(), part.end());
-                 }) |
-                 std::views::transform(tokenToButton) |
-                 std::ranges::to<std::vector<Button>>();
+    auto buttons = s | std::views::split(' ') |
+                   std::views::transform([](auto &&part) {
+                     return std::string_view(part.begin(), part.end());
+                   }) |
+                   std::views::transform(tokenToButton) |
+                   std::ranges::to<std::vector<Button>>();
 
-  std::set<std::string> nums{""};
-  std::set<std::string> newNums;
-  for (int i = 0; i < 3; ++i) {
+    std::set<std::string> nums{""};
+    std::set<std::string> newNums;
+    for (int i = 0; i < 3; ++i) {
+      for (std::string const &n : nums) {
+        for (Button const &b : buttons) {
+          std::string newNum = n + b;
+          std::println("{} {} = {}", n, b, newNum);
+          newNums.insert(newNum);
+        }
+      }
+      nums.merge(newNums);
+    }
+    int result = 0;
     for (std::string const &n : nums) {
-      for (Button const &b : buttons) {
-        std::string newNum = n + b;
-        std::println("{} {} = {}", n, b, newNum);
-        newNums.insert(newNum);
+      if (n.empty()) {
+        continue;
+      } else {
+        int nParsed;
+        std::from_chars(n.data(), n.data() + n.size(), nParsed);
+        result += nParsed;
       }
     }
-    nums.insert(newNums.begin(), newNums.end());
+    std::println("5. part1: {}", result);
   }
-  int result = 0;
-  for (std::string const &n : nums) {
-    if (n.empty()) {
-      continue;
-    } else {
-      int nParsed;
-      std::from_chars(n.data(), n.data() + n.size(), nParsed);
-      result += nParsed;
+  {
+    std::ifstream file{"inputs/5.txt"};
+    std::string s;
+    std::getline(file, s);
+
+    auto buttons = s | std::views::split(' ') |
+                   std::views::transform([](auto &&part) {
+                     return std::string_view(part.begin(), part.end());
+                   }) |
+                   std::views::transform(tokenToButton) |
+                   std::ranges::to<std::vector<Button>>();
+
+    std::set<std::string> nums{""};
+    std::set<std::string> newNums;
+    while (true) {
+      for (std::string const &n : nums) {
+        for (Button const &b : buttons) {
+          std::string newNum = n + b;
+          if (newNum.length() <= 4) {
+            newNums.insert(newNum);
+          }
+        }
+      }
+      auto oldSize = nums.size();
+      nums.merge(newNums);
+      if (oldSize == nums.size()) {
+        break;
+      }
     }
+    int result = 0;
+    for (std::string const &n : nums) {
+      if (n.empty() || n[0] == '0') {
+        continue;
+      } else {
+        int nParsed;
+        std::from_chars(n.data(), n.data() + n.size(), nParsed);
+        result += nParsed;
+      }
+    }
+    std::println("5. part2: {}", result);
   }
-  std::println("5. part1: {}", result);
 }
