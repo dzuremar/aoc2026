@@ -1,3 +1,3 @@
-#include "6.cpp"
+#include "7.cpp"
 
 int main(int argc, char **argv) { solve(); }
