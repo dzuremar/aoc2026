@@ -221,5 +221,5 @@ void solve() {
     result *= solveArea(std::move(area));
   }
 
-  std::println("10. part1: {}", result);
+  std::println("10. part2: {}", result);
 }
